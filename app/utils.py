@@ -47,3 +47,9 @@ def format_exception(e):
     exception_str = exception_str[:-1]
 
     return exception_str
+
+def disable_foreign_key_checks(cursor):
+    cursor.execute("SET FOREIGN_KEY_CHECKS=0;")
+
+def enable_foreign_key_checks(cursor):
+    cursor.execute("SET FOREIGN_KEY_CHECKS=1;")

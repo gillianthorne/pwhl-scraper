@@ -1,3 +1,4 @@
+import mysql
 import requests
 import json
 import datetime
@@ -127,13 +128,6 @@ def get_players():
                             "jersey_number": player["row"]["tp_jersey_number"],
                             "position": player["row"]["position"],
                         })
-
-                        # update the end_date of the current_players row for this player to datetime.now()
-                        rd.update_current_player_end_date(player["row"]["player_id"], datetime.datetime.now().strftime("%Y-%m-%d"))
-
-                        # add the old row to player_history with the end_date of datetime.now()
-                        rd.add_player_history(player["row"]["player_id"], current_players[player["row"]["player_id"]], datetime.datetime.now().strftime("%Y-%m-%d"))
-
                     
     # return the list of players
 
@@ -165,6 +159,13 @@ def get_games():
             
             date_str = game["row"]["date_with_day"]
 
+            if game["row"]["home_goal_count"] == "-":
+                home_goals = 0
+                visiting_goals = 0
+            else:
+                home_goals = game["row"]["home_goal_count"]
+                visiting_goals = game["row"]["visiting_goal_count"]
+
             games[game["row"]["game_id"]] = {
                 "game_id": game["row"]["game_id"],
                 "date": utils.parse_date(date_str),
@@ -176,8 +177,8 @@ def get_games():
                 "start_time": None,
                 "end_time": None,
                 "duration": None,
-                "home_goals": game["row"]["home_goal_count"],
-                "visiting_goals": game["row"]["visiting_goal_count"],
+                "home_goals": home_goals,
+                "visiting_goals": visiting_goals,
                 "win_type": win_type
             }
     except TypeError as err:
