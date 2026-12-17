@@ -24,6 +24,8 @@ def return_json(url):
 def get_players():
     # set up empty lists for us to put our data in temporarily
     players = []
+    new_players = []
+    moving_players = []
 
     teams = rd.get_teams()
     print(teams)
@@ -92,9 +94,50 @@ def get_players():
                         })
                     else:
                         print(f"Unknown position for player {player['row']['name']}: {player['row']['position']}")
+
+                    # check if player is in current_players table, if not add them to it. with start_date of datetime.now() and end_date of None. 
+                    # if they are already in current_players on another team, update their end_date to datetime.now() and then add that row to player_history
+                    # and then add them to current_players with the new team_id and start_date of datetime.now() and end_date of None
+
+                    # this will break if the server goes down or the script breaks but i'll fix that when that happens. 
+
+                    
+                    current_players = rd.get_current_players()
+
+                    if player["row"]["player_id"] not in current_players:
+                        print(f"Player {player['row']['name']} not found in current_players. Adding them.")
+
+                    new_players.append({
+                        "player_id": player["row"]["player_id"],
+                        "start_date": datetime.datetime.now().strftime("%Y-%m-%d"),
+                        "end_date": None,
+                        "team_id": team_id,
+                        "jersey_number": player["row"]["tp_jersey_number"],
+                        "position": player["row"]["position"],
+                    })
+
+                    if player["row"]["player_id"] in current_players and current_players[player["row"]["player_id"]] != team_id:
+                        print(f"Player {player['row']['name']} has moved from team {current_players[player['row']['player_id']]} to team {team_id}. Updating their current_players and player_history.")
+
+                        moving_players.append({
+                            "player_id": player["row"]["player_id"],
+                            "start_date": datetime.datetime.now().strftime("%Y-%m-%d"),
+                            "end_date": None,
+                            "team_id": team_id,
+                            "jersey_number": player["row"]["tp_jersey_number"],
+                            "position": player["row"]["position"],
+                        })
+
+                        # update the end_date of the current_players row for this player to datetime.now()
+                        rd.update_current_player_end_date(player["row"]["player_id"], datetime.datetime.now().strftime("%Y-%m-%d"))
+
+                        # add the old row to player_history with the end_date of datetime.now()
+                        rd.add_player_history(player["row"]["player_id"], current_players[player["row"]["player_id"]], datetime.datetime.now().strftime("%Y-%m-%d"))
+
+                    
     # return the list of players
 
-    return players
+    return [players, new_players, moving_players]
 
 def get_games():
     # set up empty dict for us to put our data in

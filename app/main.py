@@ -10,9 +10,10 @@ from app.utils import format_exception
     # (this will be run in cron with an output being emailed to me nightly, so i will be checking)
 def players():
     try:
-        player_list = get_players()
+        [player_list, new_players, moving_players] = get_players()
         wd.write_players(player_list)
-        wd.write_current_players(player_list)
+        wd.write_current_players(new_players)
+        wd.write_player_history(moving_players)
     except Exception as e:
         print("Couldn't write players")
         print(e)

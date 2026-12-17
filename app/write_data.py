@@ -39,7 +39,7 @@ def write_players(players_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into PLAYERS successfully.")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_players(): {err}")
         mydb.rollback()
 
 def write_current_players(players_list):
@@ -61,7 +61,30 @@ def write_current_players(players_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into CURRENT_PLAYERS successfully.")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_current_players(): {err}")
+        mydb.rollback()
+
+def write_player_history(players_list):
+    sql = "INSERT IGNORE INTO player_history (player_id, start_date, end_date, team_id, jersey_number, position) VALUES (%s, %s, %s, %s, %s, %s)"
+
+    records = []
+    for player in players_list:
+        if player is not None:
+            records.append((
+                player["player_id"],
+                player["start_date"],
+                player["end_date"],
+                player["team_id"],
+                player["jersey_number"],
+                player["position"]
+            ))
+
+    try:
+        cursor.executemany(sql, records)
+        mydb.commit()
+        print(f"{cursor.rowcount} records inserted into PLAYER_HISTORY successfully.")
+    except mysql.connector.Error as err:
+        print(f"Error in function write_player_history(): {err}")
         mydb.rollback()
 
 
@@ -103,7 +126,7 @@ def write_games(games_list):
         print(f"{cursor.rowcount} records inserted into GAMES successfully.")
     except mysql.connector.Error as err:
         print(game)
-        print(f"Error: {err}")
+        print(f"Error in function write_games(): {err}")
         mydb.rollback()
 
 def write_goalie_changes(goalie_change_list):
@@ -128,7 +151,7 @@ def write_goalie_changes(goalie_change_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into GOALIE_CHANGES successfully")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_goalie_changes(): {err}")
         mydb.rollback()
 
 def write_faceoffs(faceoff_list):
@@ -161,7 +184,7 @@ def write_faceoffs(faceoff_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into FACEOFFS successfully")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_faceoffs(): {err}")
         mydb.rollback()
 
 def write_shots(shot_list):
@@ -197,7 +220,7 @@ def write_shots(shot_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into SHOTS successfully")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_shots(): {err}")
         mydb.rollback()
 
 def write_goals(goal_list):
@@ -241,7 +264,7 @@ def write_goals(goal_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into GOALS successfully")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_goals(): {err}")
         mydb.rollback()
 
 def write_assists(assists_list):
@@ -265,7 +288,7 @@ def write_assists(assists_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into ASSISTS successfully")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_assists(): {err}")
         mydb.rollback()   
 
 def write_plusminus(plusminus_list):
@@ -284,7 +307,7 @@ def write_plusminus(plusminus_list):
         mydb.commit()
         print(f"{cursor.rowcount} records inserted into PLUS_MINUS successfully.")
     except mysql.connector.Error as err:
-        print(f"Error: {err}")
+        print(f"Error in function write_plusminus(): {err}")
         mydb.rollback()
     
 def write_penalty(penalty_list):
