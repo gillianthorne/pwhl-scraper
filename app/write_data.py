@@ -43,7 +43,7 @@ def write_players(players_list):
 
         # try again but with foreign key checks disabled (this is a hacky solution but it works)
         print("Trying again with foreign key checks disabled...")
-        db.disable_foreign_key_checks(cursor)
+        mydb.disable_foreign_key_checks(cursor)
         try:
             cursor.executemany(sql, records)
             mydb.commit()
@@ -79,7 +79,7 @@ def write_current_players(players_list):
 
         # try again but with foreign key checks disabled (this is a hacky solution but it works)
         print("Trying again with foreign key checks disabled...")
-        db.disable_foreign_key_checks(cursor)
+        mydb.disable_foreign_key_checks(cursor)
         try:
             cursor.executemany(sql, records)
             mydb.commit()
@@ -94,7 +94,7 @@ def write_current_players(players_list):
         
 
 def write_player_history(players_list):
-    sql = "INSERT IGNORE INTO player_history (player_id, start_date, end_date, team_id, jersey_number, position) VALUES (%s, %s, %s, %s, %s, %s)"
+    sql = "INSERT IGNORE INTO player_history (id, start_date, end_date, team_id, jersey_number, position) VALUES (%s, %s, %s, %s, %s, %s)"
 
     records = []
     for player in players_list:
@@ -117,7 +117,7 @@ def write_player_history(players_list):
 
         # try again but with foreign key checks disabled (this is a hacky solution but it works)
         print("Trying again with foreign key checks disabled...")
-        db.disable_foreign_key_checks(cursor)
+        mydb.disable_foreign_key_checks(cursor)
         try:
             cursor.executemany(sql, records)
             mydb.commit()
@@ -172,7 +172,7 @@ def write_games(games_list):
 
         # try again but with foreign key checks disabled (this is a hacky solution but it works)
         print("Trying again with foreign key checks disabled...")
-        db.disable_foreign_key_checks(cursor)
+        mydb.disable_foreign_key_checks(cursor)
         try:
             cursor.executemany(sql, records)
             mydb.commit()
@@ -211,7 +211,7 @@ def write_goalie_changes(goalie_change_list):
     
             # try again but with foreign key checks disabled (this is a hacky solution but it works)
             print("Trying again with foreign key checks disabled...")
-            db.disable_foreign_key_checks(cursor)
+            mydb.disable_foreign_key_checks(cursor)
             try:
                 cursor.executemany(sql, records)
                 mydb.commit()
@@ -258,7 +258,7 @@ def write_faceoffs(faceoff_list):
     
             # try again but with foreign key checks disabled (this is a hacky solution but it works)
             print("Trying again with foreign key checks disabled...")
-            db.disable_foreign_key_checks(cursor)
+            mydb.disable_foreign_key_checks(cursor)
             try:
                 cursor.executemany(sql, records)
                 mydb.commit()
@@ -308,7 +308,7 @@ def write_shots(shot_list):
     
             # try again but with foreign key checks disabled (this is a hacky solution but it works)
             print("Trying again with foreign key checks disabled...")
-            db.disable_foreign_key_checks(cursor)
+            mydb.disable_foreign_key_checks(cursor)
             try:
                 cursor.executemany(sql, records)
                 mydb.commit()
@@ -366,7 +366,7 @@ def write_goals(goal_list):
     
             # try again but with foreign key checks disabled (this is a hacky solution but it works)
             print("Trying again with foreign key checks disabled...")
-            db.disable_foreign_key_checks(cursor)
+            mydb.disable_foreign_key_checks(cursor)
             try:
                 cursor.executemany(sql, records)
                 mydb.commit()
@@ -404,7 +404,7 @@ def write_assists(assists_list):
     
             # try again but with foreign key checks disabled (this is a hacky solution but it works)
             print("Trying again with foreign key checks disabled...")
-            db.disable_foreign_key_checks(cursor)
+            mydb.disable_foreign_key_checks(cursor)
             try:
                 cursor.executemany(sql, records)
                 mydb.commit()
@@ -438,7 +438,7 @@ def write_plusminus(plusminus_list):
     
             # try again but with foreign key checks disabled (this is a hacky solution but it works)
             print("Trying again with foreign key checks disabled...")
-            db.disable_foreign_key_checks(cursor)
+            mydb.disable_foreign_key_checks(cursor)
             try:
                 cursor.executemany(sql, records)
                 mydb.commit()
