@@ -70,6 +70,6 @@ def normalize_players():
 
 if __name__ == "__main__":
     players()
-    # games()
-    # game_events()
-    # normalize_players()
+    games()
+    game_events()
+    normalize_players()
