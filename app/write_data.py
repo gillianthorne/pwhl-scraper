@@ -718,3 +718,29 @@ def write_normalized_players(players_list):
     except mysql.connector.Error as err:
         print(f"Error: {err}")
         mydb.rollback()
+
+def write_time_on_ice(time_on_ice_list):
+    sql = """INSERT INTO players_toi (player_id, game_id, time_on_ice)
+    VALUES (%s, %s, %s)
+    AS new_data
+    ON DUPLICATE KEY UPDATE
+        time_on_ice = new_data.time_on_ice"""
+
+    # player_toi is set up as a dict with player_id as the key and a list of tuples as the value, where each tuple is (game_id, time_on_ice)
+    records = []
+    for player_id, toi_list in time_on_ice_list.items():
+        for game_id, time_on_ice in toi_list:
+            records.append((
+                player_id,
+                game_id,
+                time_on_ice
+            ))
+
+    try:
+        cursor.executemany(sql, records)
+        mydb.commit()
+        print(f"{cursor.rowcount} rows inserted into TIME_ON_ICE successfully.")
+    except mysql.connector.Error as err:
+        print(f"Error: {err}")
+        mydb.rollback()
+

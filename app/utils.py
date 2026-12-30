@@ -69,3 +69,20 @@ def normalize_string(s):
     s = s.replace("ã", "a").replace("õ", "o").replace("ñ", "n")
 
     return s
+
+def convert_time_to_seconds(time_str):
+    # convert a time string in the format "MM:SS" or "HH:MM:SS" to seconds
+    time_parts = time_str.split(":")
+    if len(time_parts) == 2:
+        minutes, seconds = map(int, time_parts)
+        return minutes * 60 + seconds
+    elif len(time_parts) == 3:
+        hours, minutes, seconds = map(int, time_parts)
+        return hours * 3600 + minutes * 60 + seconds
+
+def convert_seconds_to_hhmmss(seconds):
+    # convert seconds to a time string in the format "HH:MM:SS"
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    seconds = seconds % 60
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"

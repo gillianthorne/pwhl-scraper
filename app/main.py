@@ -1,4 +1,4 @@
-from app.scrape_data import get_game_events, get_games, get_players
+from app.scrape_data import get_game_events, get_games, get_players, get_player_data
 import app.write_data as wd
 from app.utils import format_exception, normalize_string
 from app.read_db import get_players_names
@@ -71,8 +71,21 @@ def normalize_players():
         print(format_exception(e))
         print("occurred on line {}".format(e.__traceback__.tb_lineno))
 
+def players_data():
+    try:
+        time_on_ice_list = get_player_data()
+        wd.write_time_on_ice(time_on_ice_list)
+
+    except Exception as e:
+        print("Couldn't write player data")
+        print(e)
+        print("stack trace:")
+        print(format_exception(e))
+        print("occurred on line {}".format(e.__traceback__.tb_lineno))
+
 if __name__ == "__main__":
-    players()
+    # players()
     # games()
     # game_events()
     # normalize_players()
+    players_data()

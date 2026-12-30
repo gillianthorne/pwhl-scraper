@@ -498,3 +498,44 @@ def get_game_events():
                 })
 
     return events
+
+def get_player_data():
+    current_players = rd.get_current_players()
+
+    players_data = {}
+
+    for player_id in current_players:
+        try:
+            url = f"https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=player&player_id={player_id}&season_id={config.SEASON}&site_id=0&key=446521baf8c38984&client_code=pwhl&league_id=&lang=en&statsType=standard"
+            data = return_json(url)
+        except Exception as e:
+            print(f"Error occurred while fetching player {player_id}: {e}")
+            continue
+
+
+        data = data["gameByGame"][0]["sections"][0]["data"]
+
+        toi_records = []
+
+        #  want time in HH:MM:SS but it inserts as HH:MM:00 so i need to convert it to seconds and then back to HH:MM:SS
+
+        for row in data:
+            game_id = row["prop"]["game"]["gameLink"]
+            row_data = row["row"]
+            # frankly not positive a try/except is what should be used here but its function of catching key errors works perfectly, because i know there are exactly two possible keys - one for skaters and one for goalies. 
+            try:
+                time = row_data["ice_time_minutes_seconds"]
+                converted_time = utils.convert_time_to_seconds(time)
+                back_to_hhmmss = utils.convert_seconds_to_hhmmss(converted_time)
+                toi_records.append((game_id, back_to_hhmmss))
+                print(f"Added time on ice for player {player_id} in game {game_id}: {back_to_hhmmss}")
+            except KeyError:
+                time = row_data["minutes"]
+                converted_time = utils.convert_time_to_seconds(time)
+                back_to_hhmmss = utils.convert_seconds_to_hhmmss(converted_time)
+                toi_records.append((game_id, back_to_hhmmss))
+                print(f"Added time on ice for player {player_id} in game {game_id}: {back_to_hhmmss}")
+
+        players_data[player_id] = toi_records
+        
+    return players_data
