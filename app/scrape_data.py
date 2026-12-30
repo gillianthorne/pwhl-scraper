@@ -31,6 +31,10 @@ def get_players():
     teams = rd.get_teams()
     print(teams)
 
+    current_players = rd.get_current_players()
+    print(current_players)
+
+
     # we're counting through each team, with +1 because python goes up to but not including the second number
     for i in range(1, config.MAX_TEAM_ID + 1):
         # this is the ugly ugly url that we're getting data from
@@ -102,10 +106,7 @@ def get_players():
 
                     # this will break if the server goes down or the script breaks but i'll fix that when that happens. 
 
-                    
-                    current_players = rd.get_current_players()
-
-                    if player["row"]["player_id"] not in current_players:
+                    if player["row"]["player_id"] not in current_players.keys():
                         print(f"Player {player['row']['name']} not found in current_players. Adding them.")
 
                     new_players.append({

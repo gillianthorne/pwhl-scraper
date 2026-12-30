@@ -66,14 +66,33 @@ def get_current_players():
     cursor = db.get_cursor(conn)
 
     try:
-        cursor.execute("SELECT id FROM current_players")
+        cursor.execute("SELECT id, team_id FROM current_players")
         result = cursor.fetchall()
         cursor.close()
-        current_players = set()
+
+        # using a dict instead of a list because we need to map the player id to their team id
+        current_players = {}
         for player in result:
-            current_players.add(player[0])
+            current_players[str(player[0])] = player[1]
         return current_players
     except Exception as err:
         print(f"Error in function get_current_players(): {err}")
+        cursor.close()
+        return -1
+
+def get_players_names():
+    conn = db.get_connection()
+    cursor = db.get_cursor(conn)
+
+    try:
+        cursor.execute("SELECT id, name FROM players")
+        result = cursor.fetchall()
+        cursor.close()
+        players = []
+        for player in result:
+            players.append(player)
+        return players
+    except Exception as err:
+        print(f"Error in function get_players(): {err}")
         cursor.close()
         return -1

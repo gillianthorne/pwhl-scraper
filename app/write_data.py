@@ -610,3 +610,21 @@ def write_penalty_shots(penalty_shot_list):
     except mysql.connector.Error as err:
         print(f"Error: {err}")
         mydb.rollback()
+
+def write_normalized_players(players_list):
+    sql = """UPDATE players SET normalized_name = %s WHERE id = %s"""
+
+    records = []
+    for player in players_list:
+        records.append((
+            player["normalized_name"],
+            player["player_id"]
+        ))
+
+    try:
+        cursor.executemany(sql, records)
+        mydb.commit()
+        print(f"{cursor.rowcount} rows updated in PLAYERS successfully.")
+    except mysql.connector.Error as err:
+        print(f"Error: {err}")
+        mydb.rollback()

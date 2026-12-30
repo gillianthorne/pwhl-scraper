@@ -53,3 +53,19 @@ def disable_foreign_key_checks(cursor):
 
 def enable_foreign_key_checks(cursor):
     cursor.execute("SET FOREIGN_KEY_CHECKS=1;")
+
+def normalize_string(s):
+    # strip leading/trailing whitespace and convert to lowercase
+    s = s.strip().lower()
+
+    # replace "-" with " "
+    s = s.replace("-", " ")
+
+    # replace all accented characters with their unaccented counterparts
+    s = s.replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
+    s = s.replace("à", "a").replace("è", "e").replace("ì", "i").replace("ò", "o").replace("ù", "u")
+    s = s.replace("ä", "a").replace("ë", "e").replace("ï", "i").replace("ö", "o").replace("ü", "u")
+    s = s.replace("â", "a").replace("ê", "e").replace("î", "i").replace("ô", "o").replace("û", "u")
+    s = s.replace("ã", "a").replace("õ", "o").replace("ñ", "n")
+
+    return s

@@ -1,6 +1,7 @@
 from app.scrape_data import get_game_events, get_games, get_players
 import app.write_data as wd
-from app.utils import format_exception
+from app.utils import format_exception, normalize_string
+from app.read_db import get_players_names
 
 
 # same structure for all tables:
@@ -54,7 +55,21 @@ def game_events():
         print(format_exception(e))
         print("occurred on line {}".format(e.__traceback__.tb_lineno))
 
+def normalize_players():
+    try:
+        players_list = get_players_names()
+        players_list = [{"player_id": player[0], "name": player[1], "normalized_name": normalize_string(player[1])} for player in players_list]
+        print(players_list)
+        wd.write_normalized_players(players_list)
+    except Exception as e:
+        print("Couldn't normalize players")
+        print(e)
+        print("stack trace:")
+        print(format_exception(e))
+        print("occurred on line {}".format(e.__traceback__.tb_lineno))
+
 if __name__ == "__main__":
     players()
-    games()
-    game_events()
+    # games()
+    # game_events()
+    # normalize_players()
