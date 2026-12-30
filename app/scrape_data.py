@@ -27,6 +27,7 @@ def get_players():
     players = []
     new_players = []
     moving_players = []
+    update_players = []
 
     teams = rd.get_teams()
     print(teams)
@@ -109,19 +110,7 @@ def get_players():
                     if player["row"]["player_id"] not in current_players.keys():
                         print(f"Player {player['row']['name']} not found in current_players. Adding them.")
 
-                    new_players.append({
-                        "player_id": player["row"]["player_id"],
-                        "start_date": datetime.datetime.now().strftime("%Y-%m-%d"),
-                        "end_date": None,
-                        "team_id": team_id,
-                        "jersey_number": player["row"]["tp_jersey_number"],
-                        "position": player["row"]["position"],
-                    })
-
-                    if player["row"]["player_id"] in current_players and current_players[player["row"]["player_id"]] != team_id:
-                        print(f"Player {player['row']['name']} has moved from team {current_players[player['row']['player_id']]} to team {team_id}. Updating their current_players and player_history.")
-
-                        moving_players.append({
+                        new_players.append({
                             "player_id": player["row"]["player_id"],
                             "start_date": datetime.datetime.now().strftime("%Y-%m-%d"),
                             "end_date": None,
@@ -129,10 +118,34 @@ def get_players():
                             "jersey_number": player["row"]["tp_jersey_number"],
                             "position": player["row"]["position"],
                         })
-                    
-    # return the list of players
 
-    return [players, new_players, moving_players]
+                    else:
+                        # if the player is in current_players but on a different team, we need to update their end_date and add them to player_history
+                        if player["row"]["player_id"] in current_players and current_players[player["row"]["player_id"]] != team_id:
+                            print(f"Player {player['row']['name']} has moved from team {current_players[player['row']['player_id']]} to team {team_id}. Updating their current_players and player_history.")
+
+                            moving_players.append({
+                                "player_id": player["row"]["player_id"],
+                                "start_date": datetime.datetime.now().strftime("%Y-%m-%d"),
+                                "end_date": None,
+                                "team_id": team_id,
+                                "jersey_number": player["row"]["tp_jersey_number"],
+                                "position": player["row"]["position"],
+                            })
+                    # otherwise, we update end_date todatetime.now() for the player in current_players
+                        else:
+                            print(f"Player {player['row']['name']} is already on team {team_id}. Setting their end_date to now.")
+                            update_players.append({
+                                "player_id": player["row"]["player_id"],
+                                "end_date": datetime.datetime.now().strftime("%Y-%m-%d")
+                            })
+                    # remove the player from current_players so we can check if there are any players left in current_players that are no longer on the team
+                    if player["row"]["player_id"] in current_players:
+                        del current_players[player["row"]["player_id"]]
+
+    # return the list of players as well as the remaining players in current_players that are no longer on the team
+
+    return [players, new_players, moving_players, update_players, current_players]
 
 def get_games():
     # set up empty dict for us to put our data in

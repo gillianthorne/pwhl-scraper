@@ -54,7 +54,7 @@ def write_players(players_list):
         except mysql.connector.Error as err:
             print(f"Error in function write_players() on second attempt: {err}")
         finally:
-            db.enable_foreign_key_checks(cursor)
+            mydb.enable_foreign_key_checks(cursor)
 
 def write_current_players(players_list):
     sql = "INSERT IGNORE INTO current_players (id, start_date, end_date, team_id, jersey_number, position) VALUES (%s, %s, %s, %s, %s, %s)"
@@ -90,10 +90,100 @@ def write_current_players(players_list):
         except mysql.connector.Error as err:
             print(f"Error in function write_players() on second attempt: {err}")
         finally:
-            db.enable_foreign_key_checks(cursor)
-        
+            mydb.enable_foreign_key_checks(cursor)
+
+def update_current_players(players_list):
+    sql_update = "UPDATE current_players SET end_date = %s WHERE id = %s"
+
+    records = []
+
+    for player in players_list:
+        records.append((
+            player["end_date"],
+            player["player_id"]
+        ))
+    try:
+        cursor.executemany(sql_update, records)
+        mydb.commit()
+        print(f"{cursor.rowcount} records updated in CURRENT_PLAYERS successfully.")
+    except mysql.connector.Error as err:
+        print(f"Error in function update_current_players(): {err}")
+
+        # try again but with foreign key checks disabled (this is a hacky solution but it works)
+        print("Trying again with foreign key checks disabled...")
+        mydb.disable_foreign_key_checks(cursor)
+        try:
+            cursor.executemany(sql_update, records)
+            mydb.commit()
+            print(f"{cursor.rowcount} records updated in CURRENT_PLAYERS successfully.")
+
+            sql = "INSERT INTO err_logs (insertLocation, insertId, errorMessage) VALUES (%s, %s, %s)"
+            cursor.execute(sql, ("current_players", player["player_id"], str(err)))
+        except mysql.connector.Error as err:
+            print(f"Error in function update_current_players() on second attempt: {err}")
+        finally:
+            mydb.enable_foreign_key_checks(cursor)
+
+def delete_current_players(players_list):
+    sql_select = "SELECT * FROM current_players WHERE id = %s"
+    sql_insert = "INSERT IGNORE INTO player_history (id, start_date, end_date, team_id, jersey_number, position) VALUES (%s, %s, %s, %s, %s, %s)"
+    sql_delete = "DELETE FROM current_players WHERE id = %s"
+
+    for player in players_list:
+        try:
+            cursor.execute(sql_select, (player,))
+            result = cursor.fetchone()
+            if result is not None:
+                cursor.execute(sql_insert, result)
+                cursor.execute(sql_delete, (player,))
+                mydb.commit()
+                print(f"Player {player} moved from CURRENT_PLAYERS to PLAYER_HISTORY successfully.")
+            else:
+                print(f"Player {player} not found in CURRENT_PLAYERS.")
+        except mysql.connector.Error as err:
+            print(f"Error in function delete_current_players(): {err}")
+
+            print("Trying again with foreign key checks disabled...")
+            mydb.disable_foreign_key_checks(cursor)
+            try:
+                cursor.execute(sql_insert, result)
+                print(f"Player {player} inserted into PLAYER_HISTORY successfully.")
+                cursor.execute(sql_delete, (player,))
+                print(f"Player {player} deleted from CURRENT_PLAYERS successfully.")
+                cursor.execute(sql_insert, result)
+                print(f"Player {player} inserted into PLAYER_HISTORY successfully.")
+                mydb.commit()
+            except mysql.connector.Error as err:
+                print(f"Error in function delete_current_players() on second attempt: {err}")
+            finally:
+                mydb.enable_foreign_key_checks(cursor)
 
 def write_player_history(players_list):
+    print(f"{len(players_list)} players to write to player_history")
+    # first we need to delete the player from current_players
+    sql_delete = "DELETE FROM current_players WHERE id = %s"
+    try:
+        cursor.executemany(sql_delete, [(player["player_id"],) for player in players_list])
+        mydb.commit()
+        print(f"{cursor.rowcount} records deleted from CURRENT_PLAYERS successfully.")
+    except mysql.connector.Error as err:
+        print(f"Error in function write_player_history(): {err}")
+        # try again but with foreign key checks disabled (this is a hacky solution but it works)
+        print("Trying again with foreign key checks disabled...")
+        mydb.disable_foreign_key_checks(cursor)
+        try:
+            cursor.executemany(sql, records)
+            mydb.commit()
+            print(f"{cursor.rowcount} records inserted into PLAYER_HISTORY successfully.")
+
+            sql = "INSERT INTO err_logs (insertLocation, insertId, errorMessage) VALUES (%s, %s, %s)"
+            cursor.execute(sql, ("player_history", player["player_id"], str(err)))
+        except mysql.connector.Error as err:
+            print(f"Error in function write_player_history() on second attempt: {err}")
+        finally:
+            mydb.enable_foreign_key_checks(cursor)
+
+    # then we can insert the player into player_history
     sql = "INSERT IGNORE INTO player_history (id, start_date, end_date, team_id, jersey_number, position) VALUES (%s, %s, %s, %s, %s, %s)"
 
     records = []
@@ -128,7 +218,7 @@ def write_player_history(players_list):
         except mysql.connector.Error as err:
             print(f"Error in function write_player_history() on second attempt: {err}")
         finally:
-            db.enable_foreign_key_checks(cursor)
+            mydb.enable_foreign_key_checks(cursor)
 
 
 def write_games(games_list):
@@ -183,7 +273,7 @@ def write_games(games_list):
         except mysql.connector.Error as err:
             print(f"Error in function write_games() on second attempt: {err}")
         finally:
-            db.enable_foreign_key_checks(cursor)
+            mydb.enable_foreign_key_checks(cursor)
 
 def write_goalie_changes(goalie_change_list):
     sql = """INSERT INTO goalie_changes (player_id, game_id, period, time, entering) 
@@ -222,7 +312,7 @@ def write_goalie_changes(goalie_change_list):
             except mysql.connector.Error as err:
                 print(f"Error in function write_goalie_changes() on second attempt: {err}")
             finally:
-                db.enable_foreign_key_checks(cursor)
+                mydb.enable_foreign_key_checks(cursor)
 
 def write_faceoffs(faceoff_list):
     sql = """INSERT INTO faceoffs (home_player_id, visiting_player_id, game_id, period, time, x_location, y_location, home_win) 
@@ -269,7 +359,7 @@ def write_faceoffs(faceoff_list):
             except mysql.connector.Error as err:
                 print(f"Error in function write_faceoffs() on second attempt: {err}")
             finally:
-                db.enable_foreign_key_checks(cursor)
+                mydb.enable_foreign_key_checks(cursor)
 
 def write_shots(shot_list):
     sql = """INSERT INTO shots (shooter_id, goalie_id, game_id, period, time, is_goal, x_location, y_location, type, quality) 
@@ -319,7 +409,7 @@ def write_shots(shot_list):
             except mysql.connector.Error as err:
                 print(f"Error in function write_shots() on second attempt: {err}")
             finally:
-                db.enable_foreign_key_checks(cursor)
+                mydb.enable_foreign_key_checks(cursor)
 
 def write_goals(goal_list):
     sql = """INSERT INTO goals (id, scorer_id, game_id, period, time, is_powerplay, is_shorthanded, is_emptynet, is_insurancegoal, is_gamewinninggoal, x_location, y_location, is_penaltyshot) 
@@ -377,7 +467,7 @@ def write_goals(goal_list):
             except mysql.connector.Error as err:
                 print(f"Error in function write_goals() on second attempt: {err}")
             finally:
-                db.enable_foreign_key_checks(cursor)
+                mydb.enable_foreign_key_checks(cursor)
 
 def write_assists(assists_list):
     sql = """INSERT INTO assists (goal_id, player_id, primary_secondary) 
@@ -415,7 +505,7 @@ def write_assists(assists_list):
             except mysql.connector.Error as err:
                 print(f"Error in function write_assists() on second attempt: {err}")
             finally:
-                db.enable_foreign_key_checks(cursor)
+                mydb.enable_foreign_key_checks(cursor)
 
 
 def write_plusminus(plusminus_list):
@@ -449,7 +539,7 @@ def write_plusminus(plusminus_list):
             except mysql.connector.Error as err:
                 print(f"Error in function write_plusminus() on second attempt: {err}")
             finally:
-                db.enable_foreign_key_checks(cursor)
+                mydb.enable_foreign_key_checks(cursor)
     
 def write_penalty(penalty_list):
     sql = """INSERT INTO penalties (penalty_id, taken_by_id, served_by_id, team_id, game_id, description, period, time, length, is_powerplay, is_bench)

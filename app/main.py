@@ -11,10 +11,13 @@ from app.read_db import get_players_names
     # (this will be run in cron with an output being emailed to me nightly, so i will be checking)
 def players():
     try:
-        [player_list, new_players, moving_players] = get_players()
+        [player_list, new_players, moving_players, update_players, current_players] = get_players()
         wd.write_players(player_list)
-        wd.write_current_players(new_players)
         wd.write_player_history(moving_players)
+        # current players comes after player_history because otherwise we would have duplicates
+        wd.write_current_players(new_players)
+        wd.update_current_players(update_players)
+        wd.delete_current_players(current_players)
     except Exception as e:
         print("Couldn't write players")
         print(e)
@@ -70,6 +73,6 @@ def normalize_players():
 
 if __name__ == "__main__":
     players()
-    games()
-    game_events()
-    normalize_players()
+    # games()
+    # game_events()
+    # normalize_players()
