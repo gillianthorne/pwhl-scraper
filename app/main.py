@@ -84,8 +84,8 @@ def players_data():
         print("occurred on line {}".format(e.__traceback__.tb_lineno))
 
 if __name__ == "__main__":
-    # players()
-    # games()
-    # game_events()
-    # normalize_players()
+    players()
+    games()
+    game_events()
+    normalize_players()
     players_data()
