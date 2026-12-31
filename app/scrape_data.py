@@ -170,6 +170,9 @@ def get_games():
             # if win_type = "Final" turn it into "REG" for regulation
             if win_type == "Final":
                 win_type = "REG"
+            # otherwise, if win_type is not in ["OT", "SO"] turn it into None (this is for games that haven't been played yet, they'll otherwise default to "EST" because that's my time zone)
+            elif win_type not in ["OT", "SO"]:
+                win_type = None
             
             date_str = game["row"]["date_with_day"]
 
@@ -180,13 +183,17 @@ def get_games():
                 home_goals = game["row"]["home_goal_count"]
                 visiting_goals = game["row"]["visiting_goal_count"]
 
+            venue = game["row"]["venue_name"].split("|")[0].strip()
+
+            venue_id = venues.get(venue, 0)  # Default to 0 if venue not found
+
             games[game["row"]["game_id"]] = {
                 "game_id": game["row"]["game_id"],
                 "date": utils.parse_date(date_str),
                 "home_team": game["prop"]["home_team_city"]["teamLink"],
                 "visiting_team": game["prop"]["visiting_team_city"]["teamLink"],
                 "season": config.SEASON,
-                "venue": 0,
+                "venue": venue_id,
                 "attendance": 0,
                 "start_time": None,
                 "end_time": None,
@@ -528,13 +535,11 @@ def get_player_data():
                 converted_time = utils.convert_time_to_seconds(time)
                 back_to_hhmmss = utils.convert_seconds_to_hhmmss(converted_time)
                 toi_records.append((game_id, back_to_hhmmss))
-                print(f"Added time on ice for player {player_id} in game {game_id}: {back_to_hhmmss}")
             except KeyError:
                 time = row_data["minutes"]
                 converted_time = utils.convert_time_to_seconds(time)
                 back_to_hhmmss = utils.convert_seconds_to_hhmmss(converted_time)
                 toi_records.append((game_id, back_to_hhmmss))
-                print(f"Added time on ice for player {player_id} in game {game_id}: {back_to_hhmmss}")
 
         players_data[player_id] = toi_records
         
