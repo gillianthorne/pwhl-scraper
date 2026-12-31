@@ -1,4 +1,5 @@
 import app.db as db
+import app.config as config
 
 def get_table_max(table_name):
     conn = db.get_connection()
@@ -94,5 +95,19 @@ def get_players_names():
         return players
     except Exception as err:
         print(f"Error in function get_players(): {err}")
+        cursor.close()
+        return -1
+
+def get_season_year():
+    conn = db.get_connection()
+    cursor = db.get_cursor(conn)
+
+    try:
+        cursor.execute("SELECT season_year FROM seasons WHERE id = %s", (config.SEASON,))
+        result = cursor.fetchone()
+        cursor.close()
+        return result[0]
+    except Exception as err:
+        print(f"Error in function get_season_year(): {err}")
         cursor.close()
         return -1

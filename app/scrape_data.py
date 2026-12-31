@@ -151,6 +151,8 @@ def get_games():
     # set up empty dict for us to put our data in
     games = {}
 
+    season_year = rd.get_season_year()
+
     try:
         url = f"https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=schedule&team=-1&season={config.SEASON}&month=-1&location=homeaway&key=694cfeed58c932ee&client_code=pwhl&site_id=2&league_id=1&division_id=-1&lang=en"
 
@@ -187,9 +189,19 @@ def get_games():
 
             venue_id = venues.get(venue, 0)  # Default to 0 if venue not found
 
+            # figure out if the game is on or after january 1st
+            date = utils.parse_date(date_str, "1900")  # Use a placeholder year for now
+            if date[5:7] in ["01", "02", "03", "04", "05", "06"]:
+                year = season_year[4:8]
+            else:
+                year = season_year[0:4]
+
+            date = utils.parse_date(date_str, year)
+
+            
+
             games[game["row"]["game_id"]] = {
                 "game_id": game["row"]["game_id"],
-                "date": utils.parse_date(date_str),
                 "home_team": game["prop"]["home_team_city"]["teamLink"],
                 "visiting_team": game["prop"]["visiting_team_city"]["teamLink"],
                 "season": config.SEASON,
@@ -200,8 +212,11 @@ def get_games():
                 "duration": None,
                 "home_goals": home_goals,
                 "visiting_goals": visiting_goals,
-                "win_type": win_type
+                "win_type": win_type,
+                "date": date
             }
+        print(f"Successfully retrieved {len(games)} games from the schedule.")
+
     except TypeError as err:
         print(f"Error: {err}")
         print("This typically is a game not found error, which is expected if the game_id is not valid. This is normal behavior for the scraper.")
@@ -220,6 +235,11 @@ def get_games():
             game = return_json(url)["details"]
 
             game_id = str(game["id"]).strip()
+            print(f"Processing game {game_id}...")
+
+            # initialize games[game_id] if it doesn't exist yet
+            
+
 
             # check if start_time is am or pm
             if game["startTime"][-6:-4] == "PM":
@@ -235,7 +255,9 @@ def get_games():
                 end_time = utils.parse_game_time(game["endTime"][:-7], "am")
 
             try:
-                games[game_id]["game_id"] = game["id"]
+
+                # if games[game_id] doesn't exist yet, initialize it with the data we have so far
+                games[game_id]["game_id"] = game_id
                 # games[game_id]["venue"] = venues[game["venue"].split("|")[0].strip()]
                 games[game_id]["attendance"] = game["attendance"]
                 games[game_id]["start_time"] = start_time

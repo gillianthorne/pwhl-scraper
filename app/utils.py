@@ -19,8 +19,11 @@ def parse_game_time(time_str, am_pm):
 
     return time_str_proper
 
-def parse_date(date_str):
-    return str(datetime.datetime.strptime(date_str, "%a, %b %d"))
+def parse_date(date_str, year):
+    date = datetime.datetime.strptime(date_str, "%a, %b %d")
+    date = date.strftime(f"{year}-%m-%d")
+    print(f"Parsed date: {date_str} with year {year} to {date}")
+    return date
 
 def parse_duration(duration_str):
     hours_str, minutes_str = duration_str.split(":")

@@ -226,6 +226,7 @@ def write_games(games_list):
     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     AS new_data
     ON DUPLICATE KEY UPDATE
+        date = new_data.date,
         attendance = new_data.attendance,
         start_time = new_data.start_time,
         end_time = new_data.end_time,
